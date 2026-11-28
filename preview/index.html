@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>Монохром · Предпросмотр Windows 11</title>
-<link rel="icon" href="data:,">
 <style>
 :root {
   color-scheme: dark;
@@ -57,8 +56,8 @@ html[data-clean="true"] .desktop { height:100svh; }
 .explorer { z-index:3; width:min(70%,905px); left:max(12%,100px); top:12%; background:color-mix(in srgb,var(--surface) 98%,transparent); }
 .explorer.maximized { inset:11px 12px 78px; width:auto; }
 .explorer.maximized .explorer-main { flex:1 1 auto; }
-.terminal { z-index:2; width:min(53%,665px); right:7%; top:25%; color:#eeeeee; background:#191919fa; }
-.terminal.selected { z-index:4; }
+.app-window { z-index:2; width:min(53%,665px); right:7%; top:25%; color:#eeeeee; background:#191919fa; }
+.app-window.selected { z-index:4; }
 .titlebar { display:flex; align-items:center; gap:8px; min-height:47px; padding:0 6px 0 14px; background:var(--surface); border-bottom:1px solid #ffffff09; }
 .titlebar strong { font-size:12px; font-weight:600; }
 .titlebar .ico { font-size:15px; color:var(--accent); }
@@ -98,6 +97,25 @@ html[data-clean="true"] .desktop { height:100svh; }
 .terminal-body p { margin:0; }
 .terminal-body code { color:var(--accent); }
 .terminal-body .dim { color:var(--muted); }
+.app-icon { position:relative; display:inline-grid; flex:0 0 auto; place-items:center; width:18px; height:18px; color:var(--text); }
+.app-icon span { font:700 12px/1 "Segoe UI",system-ui,sans-serif; }
+.app-icon--debian::before,.app-icon--debian::after { content:""; position:absolute; border:1.5px solid currentColor; border-radius:50%; }
+.app-icon--debian::before { inset:1px 0 1px 2px; border-bottom-color:transparent; transform:rotate(-32deg); }
+.app-icon--debian::after { inset:5px 3px 5px 6px; border-left-color:transparent; transform:rotate(28deg); }
+.app-icon--powershell { height:14px; margin-top:-1px; border:1px solid currentColor; border-radius:3px; }
+.app-icon--powershell span { font:700 11px/1 Consolas,monospace; margin-left:-1px; margin-top:-1px; }
+.app-icon--powershell::after { content:""; position:absolute; width:7px; height:8px; right:-3px; bottom:-3px; background:var(--accent); outline-offset:1px; clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%); }
+.app-icon--yandex { border:1px solid currentColor; border-radius:50%; }
+.app-icon--happ { border:1px solid #ffffff7a; border-radius:4px; }
+.app-icon--chatgpt { width:17px; height:15px; border:1px solid currentColor; border-radius:5px; margin-top:-2px; }
+.app-icon--chatgpt::before { content:""; width:6px; height:2px; border-top:1px solid currentColor; border-bottom:1px solid currentColor; }
+.app-icon--chatgpt::after { content:""; position:absolute; width:4px; height:4px; background:#252525; border-bottom:1px solid currentColor; border-right:1px solid currentColor; bottom:-3px; left:3px; transform:rotate(45deg); }
+.app-preview { display:flex; align-items:center; gap:15px; padding:22px 19px; min-height:155px; }
+.app-preview .app-icon,.app-preview .ico { scale:1.35; margin:0 3px; }
+.app-preview strong { color:var(--text); font-size:16px; font-weight:650; }
+.app-preview p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+.app-grid .app-label { min-width:0; overflow-wrap:anywhere; }
+.app-grid .app-label small { display:block; margin-top:2px; font-size:9px; color:var(--muted); }
 .dock,.tray {
   position:absolute; bottom:13px; z-index:8; display:flex; align-items:center; gap:4px; min-height:53px;
   padding:5px 7px; background:var(--glass); border:1px solid #ffffff24; border-radius:14px;
@@ -148,11 +166,19 @@ html[data-panel="continuous"] .dock,html[data-panel="continuous"] .tray {
   background:none; border-color:transparent; box-shadow:none; backdrop-filter:none;
 }
 html[data-panel="continuous"] .tray:hover { background:var(--hover); }
+@media (max-width:780px) {
+  .dock { left:12px; transform:none; gap:2px; }
+  .dock button { width:36px; }
+}
 @media (max-width:675px) { html[data-panel="continuous"] .desktop::after { inset-inline:9px; } }
 @media (max-width:880px) {
   .toolbar { padding-inline:14px; gap:8px 12px; flex-wrap:wrap; }
   .explorer { left:11%; width:83%; }
-  .terminal { right:4%; width:64%; top:26%; }
+  .app-window { right:4%; width:64%; top:26%; }
+}
+@media (max-width:780px) {
+  .dock { left:12px; transform:none; gap:2px; }
+  .dock button { width:36px; }
 }
 @media (max-width:675px) {
   .toolbar { min-height:90px; }
@@ -172,7 +198,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
   .list h1 { font-size:16px; }
   .file-head,.file { grid-template-columns:minmax(0,1fr) 67px; gap:4px; }
   .file-head span:last-child,.file > span:last-child { display:none; }
-  .terminal { right:4%; width:84%; top:38%; }
+  .app-window { right:4%; width:84%; top:38%; }
   .dock { left:9px; transform:none; gap:2px; padding-inline:4px; }
   .dock button { width:33px; }
   .dock .ico { font-size:16px; }
@@ -183,11 +209,19 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
   .clock { padding-left:6px; }
   .clock time { font-size:11px; }
 }
+@media (max-width:425px) {
+  .dock { left:50%; transform:translateX(-50%); gap:1px; }
+  .dock button { width:35px; }
+  .tray { bottom:74px; }
+  .popup { bottom:139px; max-height:calc(100% - 155px); }
+  html[data-panel="continuous"] .tray { background:var(--glass); border-color:#ffffff24; backdrop-filter:blur(21px); }
+  .app-grid button { gap:5px; padding-inline:6px; }
+}
 @media (max-width:390px) {
   .explorer-main { grid-template-columns:92px minmax(0,1fr); }
   .folders button { padding-inline:5px; gap:4px; font-size:11px; }
   .explorer-search { display:none; }
-  .dock button { width:29px; }
+
 }
 </style>
 </head>
@@ -208,11 +242,14 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
 <main class="desktop" aria-label="Интерактивный макет рабочего стола">
   <div class="shortcuts" aria-label="Ярлыки">
     <button type="button" data-open-folder="Проекты"><span class="ico folder" aria-hidden="true">&#xe8b7;</span><span>Проекты</span></button>
-    <button type="button" data-terminal><span class="ico" aria-hidden="true">&#xe756;</span><span>Терминал</span></button>
+    <button type="button" data-app="debian"><span class="app-icon app-icon--debian" aria-hidden="true"></span><span>Debian</span></button>
   </div>
-  <section class="window terminal" id="terminal" hidden aria-label="Терминал">
-    <header class="titlebar"><span class="ico" aria-hidden="true">&#xe756;</span><strong>Терминал</strong><div class="window-buttons"><button class="icon-button" type="button" id="close-terminal" aria-label="Закрыть терминал"><span class="ico" aria-hidden="true">&#xe8bb;</span></button></div></header>
-    <div class="terminal-body"><p><code>PowerShell</code></p><p class="dim">C:\Рабочий стол\Монохром</p><p>&gt; Get-ChildItem</p><p>Обои &nbsp; Конфиги &nbsp; Документация</p><p aria-hidden="true">› <code>▊</code></p></div>
+  <section class="window app-window" id="app-window" hidden aria-labelledby="app-title">
+    <header class="titlebar">
+      <span id="app-title-icon" aria-hidden="true"></span><strong id="app-title"></strong>
+      <div class="window-buttons"><button class="icon-button" type="button" id="close-app" aria-label="Закрыть окно приложения"><span class="ico" aria-hidden="true">&#xe8bb;</span></button></div>
+    </header>
+    <div id="app-content"></div>
   </section>
   <section class="window explorer" id="explorer" aria-label="Проводник">
     <header class="titlebar">
@@ -246,11 +283,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
   <section class="popup start" id="start" hidden aria-label="Меню «Пуск»">
     <label class="filter"><span class="ico" aria-hidden="true">&#xe721;</span><input type="search" id="app-search" aria-label="Поиск приложений" placeholder="Поиск приложений"></label>
     <h2>Закреплено</h2>
-    <div class="app-grid" id="app-grid">
-      <button type="button" data-scene="explorer"><span class="ico" aria-hidden="true">&#xe8b7;</span>Проводник</button>
-      <button type="button" data-terminal><span class="ico" aria-hidden="true">&#xe756;</span>Терминал</button>
-      <button type="button" data-scene="quick"><span class="ico" aria-hidden="true">&#xe713;</span>Система</button>
-    </div>
+    <div class="app-grid" id="app-grid"></div>
     <p class="empty" id="apps-empty" hidden>Ничего не найдено</p>
     <h2>Папки</h2>
     <div class="recent">
@@ -276,9 +309,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
     <button type="button" class="icon-button" id="dock-start" aria-label="Пуск" aria-controls="start" aria-expanded="false"><span class="win" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button type="button" class="icon-button" id="dock-search" aria-label="Поиск приложений"><span class="ico" aria-hidden="true">&#xe721;</span></button>
     <span class="separator" aria-hidden="true"></span>
-    <button type="button" class="icon-button" id="dock-explorer" aria-label="Проводник" aria-pressed="true"><span class="ico folder" aria-hidden="true">&#xe8b7;</span></button>
-    <button type="button" class="icon-button" data-terminal id="dock-terminal" aria-label="Терминал" aria-pressed="false"><span class="ico" aria-hidden="true">&#xe756;</span></button>
-    <button type="button" class="icon-button" data-scene="quick" aria-label="Параметры"><span class="ico" aria-hidden="true">&#xe713;</span></button>
+
   </nav>
   <button type="button" class="tray" id="tray" aria-label="Открыть быстрые настройки" aria-controls="quick" aria-expanded="false">
     <span class="ico wifi" aria-hidden="true">&#xe701;</span><span class="ico volume" aria-hidden="true">&#xe767;</span><span class="ico" aria-hidden="true">&#xe83f;</span>
@@ -299,25 +330,35 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
     'Изображения': [['Монохром.png','Изображение','Сегодня'],['Превью.png','Изображение','Вчера']],
     'Загрузки': [['Превью.zip','Архив','Вчера']]
   };
+  const apps = [
+    { id:'debian', name:'Debian', terminal:['demo@debian:~$ ls', 'wallpapers  configs  docs', 'demo@debian:~$ ▊'] },
+    { id:'powershell', name:'PowerShell от администратора', shortName:'PowerShell', subtitle:'Администратор', terminal:['PS C:\\Монохром> Get-ChildItem', 'Обои  Конфиги  Документация', 'PS C:\\Монохром> ▊'] },
+    { id:'explorer', name:'Проводник' },
+    { id:'yandex', name:'Яндекс Браузер', mark:'Я', hint:'Ярлык браузера в панели задач' },
+    { id:'happ', name:'Happ', mark:'H', hint:'Ярлык клиента подключения' },
+    { id:'chatgpt', name:'ChatGPT', hint:'Ярлык помощника' }
+  ];
   const controls = [...document.querySelectorAll('.choose button')];
   const panelOptions = [...document.querySelectorAll('.panel-options button')];
   let base = 'explorer';
   let scene = 'explorer';
   let folder = 'Главная';
-  let terminalOpen = false;
-  let terminalSelected = false;
+  let activeApp = null;
+  let appSelected = false;
   let popupTrigger;
 
   function drawScene() {
     root.dataset.scene = scene;
     $('explorer').hidden = base !== 'explorer';
-    $('terminal').hidden = !terminalOpen;
-    $('terminal').classList.toggle('selected', terminalSelected);
+    $('app-window').hidden = !activeApp;
+    $('app-window').classList.toggle('selected', appSelected);
     for (const name of popups) $(name).hidden = scene !== name;
     $('dock-start').setAttribute('aria-expanded', String(scene === 'start'));
     $('tray').setAttribute('aria-expanded', String(scene === 'quick'));
-    $('dock-explorer').setAttribute('aria-pressed', String(base === 'explorer' && !terminalSelected));
-    $('dock-terminal').setAttribute('aria-pressed', String(terminalOpen && terminalSelected));
+    for (const app of apps) {
+      const pressed = app.id === 'explorer' ? base === 'explorer' && !appSelected : appSelected && activeApp === app;
+      $('dock-' + app.id).setAttribute('aria-pressed', String(pressed));
+    }
     for (const button of controls) button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
   }
   function show(next, trigger, toggle = false) {
@@ -334,8 +375,8 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
       }
     } else {
       scene = base = next;
-      terminalSelected = false;
-      if (next === 'desktop') terminalOpen = false;
+      appSelected = false;
+      if (next === 'desktop') activeApp = null;
     }
     drawScene();
     if (trigger && popups.includes(next) && scene === next) {
@@ -345,11 +386,92 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
       $('dock-explorer').focus({ preventScroll:true });
     }
   }
-  function openTerminal() {
-    terminalOpen = !(terminalOpen && terminalSelected && !popups.includes(scene));
-    terminalSelected = terminalOpen;
+  function createAppIcon(app) {
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    if (app.id === 'explorer') {
+      icon.className = 'ico folder';
+      icon.textContent = '\ue8b7';
+      return icon;
+    }
+    icon.className = 'app-icon app-icon--' + app.id;
+    if (app.mark || app.id === 'powershell') {
+      const mark = document.createElement('span');
+      mark.textContent = app.mark || '›_';
+      icon.append(mark);
+    }
+    return icon;
+  }
+  function addAppButtons() {
+    const dock = document.querySelector('.dock');
+    for (const app of apps) {
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.id = 'dock-' + app.id;
+      pin.className = 'icon-button';
+      pin.dataset.app = app.id;
+      pin.title = app.name;
+      pin.setAttribute('aria-label', app.name);
+      pin.setAttribute('aria-controls', app.id === 'explorer' ? 'explorer' : 'app-window');
+      pin.append(createAppIcon(app));
+      dock.append(pin);
+
+      const entry = document.createElement('button');
+      entry.type = 'button';
+      entry.dataset.app = app.id;
+      entry.title = app.name;
+      entry.setAttribute('aria-label', app.name);
+      const label = document.createElement('span');
+      label.className = 'app-label';
+      label.textContent = app.shortName || app.name;
+      if (app.subtitle) {
+        const subtitle = document.createElement('small');
+        subtitle.textContent = app.subtitle;
+        label.append(subtitle);
+      }
+      entry.append(createAppIcon(app), label);
+      $('app-grid').append(entry);
+    }
+  }
+  function drawAppWindow(app) {
+    $('app-title').textContent = app.name;
+    $('app-title-icon').replaceChildren(createAppIcon(app));
+    const body = $('app-content');
+    body.replaceChildren();
+    if (app.terminal) {
+      body.className = 'terminal-body';
+      const mode = document.createElement('p');
+      mode.className = 'dim';
+      mode.textContent = 'Предпросмотр терминала';
+      body.append(mode);
+      for (const line of app.terminal) {
+        const row = document.createElement('p');
+        row.textContent = line;
+        body.append(row);
+      }
+      return;
+    }
+    body.className = 'app-preview';
+    const info = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = 'Предпросмотр ярлыка';
+    const detail = document.createElement('p');
+    detail.textContent = app.hint;
+    info.append(title, detail);
+    body.append(createAppIcon(app), info);
+  }
+  function launchApp(app, trigger) {
+    if (app.id === 'explorer') {
+      show('explorer', trigger);
+      return;
+    }
+    const toggle = activeApp === app && appSelected && trigger.closest('.dock') && !popups.includes(scene);
+    activeApp = toggle ? null : app;
+    appSelected = !toggle;
     scene = base;
+    if (activeApp) drawAppWindow(activeApp);
     drawScene();
+    if (trigger.closest('[hidden]')) $('dock-' + app.id).focus({ preventScroll:true });
   }
   function setPanel(value) {
     root.dataset.panel = value === 'continuous' ? 'continuous' : 'split';
@@ -416,7 +538,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
   }
   function filterApps() {
     const query = $('app-search').value.trim().toLocaleLowerCase('ru');
-    for (const button of $('app-grid').children) button.hidden = !button.textContent.toLocaleLowerCase('ru').includes(query);
+    for (const button of $('app-grid').children) button.hidden = !button.getAttribute('aria-label').toLocaleLowerCase('ru').includes(query);
     $('apps-empty').hidden = [...$('app-grid').children].some(button => !button.hidden);
   }
 
@@ -428,20 +550,25 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
     show('explorer', button);
     $('dock-explorer').focus();
   });
-  for (const button of document.querySelectorAll('[data-terminal]')) button.addEventListener('click', openTerminal);
-  $('close-terminal').addEventListener('click', () => {
-    terminalOpen = terminalSelected = false;
+  addAppButtons();
+  for (const button of document.querySelectorAll('[data-app]')) {
+    const app = apps.find(item => item.id === button.dataset.app);
+    button.addEventListener('click', () => launchApp(app, button));
+  }
+  $('close-app').addEventListener('click', () => {
+    const pin = $('dock-' + activeApp.id);
+    activeApp = null;
+    appSelected = false;
     drawScene();
-    $('dock-terminal').focus();
+    pin.focus({ preventScroll:true });
   });
-  $('explorer').addEventListener('pointerdown', () => { if (terminalSelected) { terminalSelected = false; drawScene(); } });
-  $('terminal').addEventListener('pointerdown', () => { terminalSelected = true; drawScene(); });
+  $('explorer').addEventListener('pointerdown', () => { if (appSelected) { appSelected = false; drawScene(); } });
+  $('app-window').addEventListener('pointerdown', () => { appSelected = true; drawScene(); });
   $('dock-start').addEventListener('click', event => show('start', event.currentTarget, true));
   $('dock-search').addEventListener('click', event => {
     show('start', event.currentTarget);
     $('app-search').focus();
   });
-  $('dock-explorer').addEventListener('click', event => show('explorer', event.currentTarget));
   $('tray').addEventListener('click', event => show('quick', event.currentTarget, true));
   $('back').addEventListener('click', () => setFolder('Главная'));
   $('file-search').addEventListener('input', drawFiles);
