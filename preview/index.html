@@ -23,8 +23,13 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 [hidden] { display:none !important; }
 .ico { display:inline-grid; place-items:center; min-width:1em; min-height:1em; font:100 16px var(--icons); }
 .folder { color:var(--accent); }
+.computer-icon,.drive-icon { position:relative; display:inline-block; flex:0 0 auto; width:14px; height:10px; border:1px solid currentColor; border-radius:2px; }
+.computer-icon { margin-bottom:2px; }
+.computer-icon::after { content:""; position:absolute; top:100%; left:3px; right:3px; height:3px; border-bottom:1px solid currentColor; }
+.drive-icon::after { content:""; position:absolute; bottom:2px; right:2px; width:3px; height:2px; border-radius:1px; background:currentColor; }
 .icon-button { display:inline-grid; place-items:center; width:33px; height:33px; padding:0; border:0; border-radius:7px; background:transparent; }
-.icon-button:hover { background:var(--hover); }
+.icon-button:hover:not(:disabled) { background:var(--hover); }
+.icon-button:disabled { opacity:.42; cursor:default; }
 .toolbar { min-height:67px; padding:11px clamp(14px,3vw,42px); display:flex; align-items:center; justify-content:space-between; gap:12px 24px; background:#161616; border-bottom:1px solid #ffffff0c; }
 .identity { display:flex; align-items:center; gap:11px; min-width:max-content; }
 .mark { width:32px; height:32px; display:grid; place-items:center; border:1px solid color-mix(in srgb,var(--accent) 38%,transparent); border-radius:8px; background:color-mix(in srgb,var(--accent) 8%,transparent); }
@@ -261,16 +266,18 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
       </div>
     </header>
     <div class="explorer-tools">
-      <button class="icon-button" type="button" id="back" aria-label="Открыть «Главная»"><span class="ico" aria-hidden="true">&#xe72b;</span></button>
+      <button class="icon-button" type="button" id="back" aria-label="Назад"><span class="ico" aria-hidden="true">&#xe72b;</span></button>
       <div class="location"><span class="ico" aria-hidden="true">&#xe8b7;</span><span aria-hidden="true">›</span><strong id="crumb">Главная</strong></div>
       <label class="filter explorer-search"><span class="ico" aria-hidden="true">&#xe721;</span><input type="search" id="file-search" placeholder="Поиск в папке" aria-label="Поиск в папке"></label>
     </div>
     <div class="explorer-main">
       <nav class="folders" aria-label="Папки Проводника">
         <button type="button" data-folder="Главная" aria-current="page"><span class="ico" aria-hidden="true">&#xe80f;</span>Главная</button>
+        <button type="button" data-folder="Документы"><span class="ico" aria-hidden="true">&#xe8a5;</span>Документы</button>
         <button type="button" data-folder="Проекты"><span class="ico" aria-hidden="true">&#xe8b7;</span>Проекты</button>
         <button type="button" data-folder="Изображения"><span class="ico" aria-hidden="true">&#xeb9f;</span>Изображения</button>
         <button type="button" data-folder="Загрузки"><span class="ico" aria-hidden="true">&#xe896;</span>Загрузки</button>
+        <button type="button" data-folder="Этот компьютер"><span class="computer-icon" aria-hidden="true"></span>Этот компьютер</button>
       </nav>
       <div class="list">
         <h1 id="folder-title">Главная</h1>
@@ -287,6 +294,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
     <p class="empty" id="apps-empty" hidden>Ничего не найдено</p>
     <h2>Папки</h2>
     <div class="recent">
+      <button type="button" data-open-folder="Документы">Документы</button>
       <button type="button" data-open-folder="Проекты">Проекты</button>
       <button type="button" data-open-folder="Изображения">Изображения</button>
       <button type="button" data-open-folder="Загрузки">Загрузки</button>
@@ -324,12 +332,20 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
   const $ = id => document.getElementById(id);
   const scenes = ['desktop', 'explorer', 'start', 'quick'];
   const popups = ['start', 'quick'];
+  const driveName = 'Локальный диск (C:)';
+  const pcName = 'Этот компьютер';
   const files = {
-    'Главная': [['Проекты','Папка','Сегодня'],['Изображения','Папка','Сегодня'],['Загрузки','Папка','Вчера'],['Настройки темы.txt','Документ','Вчера']],
+    'Главная': [['Документы','Папка','Сегодня'],['Проекты','Папка','Сегодня'],['Изображения','Папка','Сегодня'],['Загрузки','Папка','Вчера'],['Настройки темы.txt','Документ','Вчера']],
+    'Документы': [['Настройки темы.txt','Документ','Сегодня'],['Список приложений.txt','Документ','Вчера']],
     'Проекты': [['Обои','Папка','Сегодня'],['Конфиги','Папка','Сегодня'],['Документация','Папка','Вчера']],
     'Изображения': [['Монохром.png','Изображение','Сегодня'],['Превью.png','Изображение','Вчера']],
-    'Загрузки': [['Превью.zip','Архив','Вчера']]
+    'Загрузки': [['Превью.zip','Архив','Вчера']],
+    [pcName]: [[driveName,'Диск (демо)','—']],
+    [driveName]: [['Документы','Папка','Сегодня'],['Проекты','Папка','Сегодня'],['Изображения','Папка','Вчера']]
   };
+  const countRule = new Intl.PluralRules('ru');
+  const countLabels = { one:'элемент', few:'элемента', many:'элементов', other:'элемента' };
+  const folderHistory = [];
   const apps = [
     { id:'debian', name:'Debian', terminal:['demo@debian:~$ ls', 'wallpapers  configs  docs', 'demo@debian:~$ ▊'] },
     { id:'powershell', name:'PowerShell от администратора', shortName:'PowerShell', subtitle:'Администратор', terminal:['PS C:\\Монохром> Get-ChildItem', 'Обои  Конфиги  Документация', 'PS C:\\Монохром> ▊'] },
@@ -477,13 +493,24 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
     root.dataset.panel = value === 'continuous' ? 'continuous' : 'split';
     for (const button of panelOptions) button.setAttribute('aria-pressed', String(button.dataset.panel === root.dataset.panel));
   }
-  function setFolder(name) {
-    folder = Object.hasOwn(files, name) ? name : 'Главная';
+  function previousFolder() {
+    return folderHistory.at(-1) || (folder === driveName ? pcName : folder === 'Главная' ? null : 'Главная');
+  }
+  function setFolder(name, remember = true) {
+    const next = Object.hasOwn(files, name) ? name : 'Главная';
+    if (remember && next !== folder) folderHistory.push(folder);
+    folder = next;
     $('file-search').value = '';
     $('folder-title').textContent = folder;
-    $('crumb').textContent = folder;
+    const location = folder === driveName ? pcName + ' › ' + driveName : folder;
+    $('crumb').textContent = location;
+    $('crumb').title = location;
+    const previous = previousFolder();
+    $('back').disabled = !previous;
+    $('back').setAttribute('aria-label', previous ? 'Назад к «' + previous + '»' : 'Назад');
+    const selected = folder === driveName ? pcName : folder;
     for (const button of document.querySelectorAll('[data-folder]')) {
-      if (button.dataset.folder === folder) button.setAttribute('aria-current', 'page');
+      if (button.dataset.folder === selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
     drawFiles();
@@ -500,8 +527,10 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
       row.setAttribute('aria-pressed', 'false');
       const primary = document.createElement('span');
       const icon = document.createElement('i');
-      icon.className = type === 'Папка' ? 'ico folder' : 'ico';
-      icon.textContent = type === 'Папка' ? '\ue8b7' : '\ue8a5';
+      const isDrive = name === driveName;
+      const isFolder = type === 'Папка';
+      icon.className = isDrive ? 'drive-icon' : isFolder ? 'ico folder' : 'ico';
+      if (!isDrive) icon.textContent = isFolder ? '\ue8b7' : '\ue8a5';
       icon.setAttribute('aria-hidden', 'true');
       const label = document.createElement('b');
       label.textContent = name;
@@ -516,13 +545,16 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
         for (const sibling of list.children) sibling.setAttribute('aria-pressed', String(row === sibling));
         $('file-status').textContent = 'Выбрано — ' + name;
       });
-      const openFolder = () => { if (Object.hasOwn(files,name)) setFolder(name); };
+      const openFolder = () => {
+        if (!Object.hasOwn(files,name)) return;
+        setFolder(name);
+        $('back').focus({ preventScroll:true });
+      };
       row.addEventListener('dblclick', openFolder);
       row.addEventListener('keydown', event => {
         if (event.key === 'Enter' && Object.hasOwn(files,name)) {
           event.preventDefault();
           openFolder();
-          $('back').focus();
         }
       });
       list.append(row);
@@ -533,8 +565,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
       empty.textContent = 'Ничего не найдено';
       list.append(empty);
     }
-    const endings = ['элементов','элемент','элемента','элемента','элемента'];
-    $('file-status').textContent = matches.length + ' ' + endings[matches.length];
+    $('file-status').textContent = matches.length + ' ' + countLabels[countRule.select(matches.length)];
   }
   function filterApps() {
     const query = $('app-search').value.trim().toLocaleLowerCase('ru');
@@ -570,7 +601,13 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
     $('app-search').focus();
   });
   $('tray').addEventListener('click', event => show('quick', event.currentTarget, true));
-  $('back').addEventListener('click', () => setFolder('Главная'));
+  $('back').addEventListener('click', () => {
+    const previous = previousFolder();
+    if (!previous) return;
+    folderHistory.pop();
+    setFolder(previous, false);
+    if ($('back').disabled) document.querySelector('[data-folder="Главная"]').focus({ preventScroll:true });
+  });
   $('file-search').addEventListener('input', drawFiles);
   $('app-search').addEventListener('input', filterApps);
   $('maximize').addEventListener('click', () => {
@@ -601,7 +638,7 @@ html[data-panel="continuous"] .tray:hover { background:var(--hover); }
   });
   if (params.get('clean') === '1') root.dataset.clean = 'true';
   setPanel(params.get('panel'));
-  setFolder('Главная');
+  setFolder(params.get('folder') || 'Главная', false);
   if (scenes.includes(params.get('scene'))) show(params.get('scene'));
   else drawScene();
 })();
