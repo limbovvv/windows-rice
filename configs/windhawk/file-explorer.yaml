@@ -1,0 +1,25 @@
+# Монохром — Windows 11 File Explorer Styler. Фон XAML-элементов.
+theme: ''
+controlStyles:
+  - target: 'Grid#NavigationBarControlGrid'
+    styles:
+      - 'Background=#FF191919'
+  - target: 'FileExplorerExtensions.CommandBarControl_Wave1 > Grid, Grid#CommandBarControlRootGrid'
+    styles:
+      - 'Background=#FF222222'
+  - target: 'CommandBar#FileExplorerCommandBar'
+    styles:
+      - 'Background=Transparent'
+  - target: 'TabViewItem > Grid#LayoutRoot > Canvas > Microsoft.UI.Xaml.Shapes.Path#SelectedBackgroundPath'
+    styles:
+      - 'Fill=#FF2C2C2C'
+  - target: 'FileExplorerExtensions.AddressBarControl > Grid#PART_LayoutRoot'
+    styles:
+      - 'Background=#FF2C2C2C'
+      - 'CornerRadius=9'
+  - target: 'AutoSuggestBox#FileExplorerSearchBox > Grid#LayoutRoot > TextBox > Grid@CommonStates > Border#BorderElement'
+    styles:
+      - 'CornerRadius=9'
+  - target: 'Grid#DetailsViewControlRootGrid, Grid#HomeViewRootGrid'
+    styles:
+      - 'Background=#FF222222'

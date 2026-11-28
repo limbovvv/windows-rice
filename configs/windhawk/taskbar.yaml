@@ -1,0 +1,20 @@
+# Монохром — Windows 11 Taskbar Styler.
+# DockLike рассчитывает ширину блока приложений и трея по штатным элементам.
+theme: DockLike
+styleConstants:
+  - 'DockBackground=<SolidColorBrush Color="#F2222222" />'
+controlStyles:
+  - target: 'Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid'
+    styles:
+      - 'CornerRadius=13,13,0,0'
+      - 'BorderBrush=#FF444444'
+      - 'BorderThickness=1,1,1,0'
+  - target: 'StackPanel#SystemTrayFrameGrid, Grid#SystemTrayFrameGrid'
+    styles:
+      - 'Background=#F22C2C2C'
+      - 'CornerRadius=12'
+  - target: 'Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator'
+    styles:
+      - 'Fill@InactiveRunningIndicator=#FF898989'
+      - 'Fill@ActiveRunningIndicator=#FFE6E6E6'
+      - 'Width@ActiveRunningIndicator=17'

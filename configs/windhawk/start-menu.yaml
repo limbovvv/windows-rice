@@ -1,0 +1,20 @@
+# Монохром — Windows 11 Start Menu Styler.
+theme: ''
+controlStyles:
+  - target: 'Border#AcrylicBorder'
+    styles:
+      - 'Background=#FF222222'
+      - 'BorderBrush=#FF444444'
+      - 'BorderThickness=1'
+      - 'CornerRadius=14'
+  - target: 'Border#AcrylicOverlay'
+    styles:
+      - 'Background=Transparent'
+      - 'CornerRadius=14'
+  - target: 'Border#StartDropShadow, Border#RootGridDropShadow, Border#DropShadow'
+    styles:
+      - 'CornerRadius=14'
+  - target: 'StartMenu.SearchBoxToggleButton > Grid > Border#BorderElement, StartDocked.SearchBoxToggleButton > Grid > Border#BorderElement'
+    styles:
+      - 'Background=#FF2C2C2C'
+      - 'CornerRadius=9'

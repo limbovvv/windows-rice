@@ -1,0 +1,14 @@
+# Монохром — запасной профиль Windows 11 Taskbar Styler со штатной геометрией.
+theme: ''
+controlStyles:
+  - target: 'Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid > Rectangle#BackgroundFill'
+    styles:
+      - 'Fill=#F2191919'
+  - target: 'Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid > Rectangle#BackgroundStroke'
+    styles:
+      - 'Fill=#FF444444'
+  - target: 'Grid#IconPanel@RunningIndicatorStates > Rectangle#RunningIndicator, Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator'
+    styles:
+      - 'Fill@InactiveRunningIndicator=#FF898989'
+      - 'Fill@ActiveRunningIndicator=#FFE6E6E6'
+      - 'Width@ActiveRunningIndicator=17'

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ru" data-panel="split" data-scene="explorer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Монохром · Предпросмотр Windows 11</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --canvas:#191919; --surface:#232323; --raised:#303030; --text:#f0f0f0; --muted:#b4b4b4;
+  --accent:#d9d9d9; --edge:#626262; --glass:#222222e8; --hover:#ffffff12;
+  --shadow:0 32px 75px #05050590,0 5px 14px #05050555;
+  --icons:"Segoe Fluent Icons","Segoe MDL2 Assets";
+  color:var(--text); background:#141414; accent-color:var(--accent);
+}
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; }
+button,input { font:inherit; }
+button { color:inherit; cursor:pointer; }
+button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+[hidden] { display:none !important; }
+.ico { display:inline-grid; place-items:center; min-width:1em; min-height:1em; font:100 16px var(--icons); }
+.folder { color:var(--accent); }
+.icon-button { display:inline-grid; place-items:center; width:33px; height:33px; padding:0; border:0; border-radius:7px; background:transparent; }
+.icon-button:hover { background:var(--hover); }
+.toolbar { min-height:67px; padding:11px clamp(14px,3vw,42px); display:flex; align-items:center; justify-content:space-between; gap:12px 24px; background:#161616; border-bottom:1px solid #ffffff0c; }
+.identity { display:flex; align-items:center; gap:11px; min-width:max-content; }
+.mark { width:32px; height:32px; display:grid; place-items:center; border:1px solid color-mix(in srgb,var(--accent) 38%,transparent); border-radius:8px; background:color-mix(in srgb,var(--accent) 8%,transparent); }
+.mark::after { content:""; width:12px; height:12px; border:1px solid var(--accent); border-radius:3px; transform:rotate(45deg); }
+.identity strong { display:block; font-size:16px; font-weight:650; line-height:1.1; }
+.identity small { display:block; font-size:11px; color:var(--muted); margin-top:4px; }
+.choose,.panel-options { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.choose button,.panel-options button { min-height:34px; padding:5px 11px; color:var(--muted); background:transparent; border:1px solid transparent; border-radius:7px; font-size:13px; white-space:nowrap; }
+.choose button:hover,.panel-options button:hover { background:var(--hover); color:var(--text); }
+.choose button[aria-pressed="true"] { background:#ffffff0b; color:var(--text); border-color:#ffffff14; }
+.panel-options { padding:3px; gap:1px; border:1px solid #ffffff13; border-radius:9px; }
+.panel-options button { min-height:28px; padding:4px 8px; }
+.panel-options button[aria-pressed="true"] { background:var(--raised); color:var(--text); }
+.desktop {
+  position:relative; min-height:560px; height:calc(100svh - 67px); overflow:hidden; isolation:isolate;
+  background-color:var(--canvas);
+  background-image:url("../assets/monochrome-wallpaper.png"),radial-gradient(ellipse at 74% 43%,#565656,#333333 42%,#161616 83%);
+  background-position:center; background-size:cover;
+}
+.desktop::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(180deg,#14141410 58%,#14141480); pointer-events:none; }
+html[data-clean="true"] .toolbar { display:none; }
+html[data-clean="true"] .desktop { height:100svh; }
+.shortcuts { position:absolute; inset:22px auto auto 17px; display:grid; gap:8px; z-index:1; }
+.shortcuts button { width:77px; min-height:64px; padding:7px 3px; color:#f5f5f5; text-shadow:0 1px 4px #000; border:1px solid transparent; border-radius:8px; background:transparent; }
+.shortcuts button:hover { background:#15151565; border-color:#ffffff1d; }
+.shortcuts .ico { display:grid; font-size:26px; margin:0 auto 7px; }
+.shortcuts span:last-child { display:block; font-size:11px; }
+.window { position:absolute; display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #ffffff24; border-radius:12px; box-shadow:var(--shadow); }
+.explorer { z-index:3; width:min(70%,905px); left:max(12%,100px); top:12%; background:color-mix(in srgb,var(--surface) 98%,transparent); }
+.explorer.maximized { inset:11px 12px 78px; width:auto; }
+.explorer.maximized .explorer-main { flex:1 1 auto; }
+.terminal { z-index:2; width:min(53%,665px); right:7%; top:25%; color:#eeeeee; background:#191919fa; }
+.terminal.selected { z-index:4; }
+.titlebar { display:flex; align-items:center; gap:8px; min-height:47px; padding:0 6px 0 14px; background:var(--surface); border-bottom:1px solid #ffffff09; }
+.titlebar strong { font-size:12px; font-weight:600; }
+.titlebar .ico { font-size:15px; color:var(--accent); }
+.window-buttons { margin-left:auto; display:flex; align-items:center; }
+.window-buttons .icon-button { width:36px; height:31px; }
+.window-buttons .ico { color:var(--muted); font-size:11px; }
+.window-buttons button:last-child:hover { background:#545454; }
+.window-buttons button:last-child:hover .ico { color:white; }
+.explorer-tools { display:flex; align-items:center; gap:7px; padding:9px 12px; border-bottom:1px solid #ffffff10; background:#ffffff03; }
+.explorer-tools>.icon-button { color:var(--muted); flex:0 0 29px; }
+.location,.filter { display:flex; align-items:center; min-height:32px; min-width:0; gap:9px; padding:0 10px; background:#11111162; border:1px solid #ffffff13; border-radius:6px; color:var(--muted); font-size:12px; }
+.location { flex:1 1 auto; white-space:nowrap; }
+.location strong { color:var(--text); font-weight:500; overflow:hidden; text-overflow:ellipsis; }
+.explorer-search { width:min(30%,202px); min-width:95px; }
+.filter input { width:100%; background:none; border:0; color:var(--text); font-size:12px; outline-offset:1px; }
+.filter input::placeholder { color:var(--muted); opacity:.9; }
+.explorer-main { display:grid; grid-template-columns:147px minmax(0,1fr); min-height:251px; }
+.folders { display:flex; flex-direction:column; gap:2px; padding:12px 8px; border-right:1px solid #ffffff0f; background:#1515152c; }
+.folders button { display:flex; align-items:center; gap:8px; position:relative; min-height:34px; padding:7px 9px; text-align:left; font-size:12px; color:var(--muted); border:0; border-radius:6px; background:none; }
+.folders .ico { font-size:14px; }
+.folders button:hover,.folders button[aria-current] { color:var(--text); background:#ffffff0c; }
+.folders button[aria-current]::before { content:""; position:absolute; inset:9px auto 9px 0; width:2px; border-radius:1px; background:var(--accent); }
+.list { min-width:0; padding:18px 20px 12px; }
+.list h1 { margin:0 0 9px; font-size:18px; font-weight:630; }
+.file-head,.file { display:grid; grid-template-columns:minmax(0,1fr) minmax(69px,108px) minmax(48px,76px); align-items:center; gap:9px; min-width:0; padding:0 7px; }
+.file-head { min-height:29px; color:var(--muted); font-size:11px; border-bottom:1px solid #ffffff10; }
+.file { width:100%; min-height:34px; font-size:12px; background:none; border:0; border-radius:5px; text-align:left; }
+.file:hover { background:#ffffff10; }
+.file[aria-pressed="true"] { background:color-mix(in srgb,var(--accent) 15%,var(--raised)); box-shadow:inset 1px 0 var(--accent); }
+.file span:first-child { display:flex; align-items:center; gap:7px; min-width:0; }
+.file span b { font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file .ico { font-size:14px; }
+.file > span:nth-child(n+2) { color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.status { min-height:28px; padding:6px 14px; font-size:11px; color:var(--muted); border-top:1px solid #ffffff0d; }
+.empty { padding:13px 6px; color:var(--muted); font-size:12px; }
+.terminal-body { min-height:194px; padding:16px; font:12px/1.7 Consolas,"Cascadia Mono",monospace; }
+.terminal-body p { margin:0; }
+.terminal-body code { color:var(--accent); }
+.terminal-body .dim { color:var(--muted); }
+.dock,.tray {
+  position:absolute; bottom:13px; z-index:8; display:flex; align-items:center; gap:4px; min-height:53px;
+  padding:5px 7px; background:var(--glass); border:1px solid #ffffff24; border-radius:14px;
+  box-shadow:0 9px 21px #05050561,inset 0 1px #ffffff09; backdrop-filter:blur(21px) saturate(115%);
+}
+.dock { left:50%; transform:translateX(-50%); }
+.dock button { position:relative; width:42px; height:39px; }
+.dock .ico { font-size:19px; }
+.dock button[aria-pressed="true"],.dock button[aria-expanded="true"] { background:#ffffff0b; }
+.dock button[aria-pressed="true"]::after { content:""; position:absolute; bottom:2px; width:12px; height:2px; border-radius:2px; background:var(--accent); }
+.dock .separator { height:20px; width:1px; margin:0 2px; background:#ffffff19; }
+.win { display:grid; width:18px; height:18px; grid-template-columns:1fr 1fr; gap:2px; }
+.win i { background:var(--accent); border-radius:1px; }
+.tray { right:14px; padding-inline:11px; gap:10px; line-height:1; }
+.tray:hover,.tray[aria-expanded="true"] { background:color-mix(in srgb,var(--raised) 92%,transparent); }
+.tray .ico { font-size:15px; }
+.tray .volume { color:var(--muted); }
+.tray .wifi.off { opacity:.35; }
+.clock { border-left:1px solid #ffffff1c; padding-left:9px; text-align:right; }
+.clock time { display:block; font-size:13px; font-variant-numeric:tabular-nums; }
+.clock small { display:block; margin-top:5px; color:var(--muted); font-size:9px; white-space:nowrap; }
+.popup { position:absolute; z-index:7; bottom:80px; max-height:calc(100% - 96px); overflow:auto; padding:17px; background:color-mix(in srgb,var(--surface) 94%,transparent); border:1px solid #ffffff25; border-radius:15px; box-shadow:var(--shadow); backdrop-filter:blur(30px); }
+.start { width:min(455px,calc(100% - 26px)); left:50%; transform:translateX(-50%); }
+.quick { width:min(330px,calc(100% - 26px)); right:14px; }
+.popup h2 { margin:16px 0 10px; font-size:14px; font-weight:650; }
+.popup h2:first-child { margin-top:0; }
+.start .filter { min-height:36px; }
+.app-grid,.toggles { display:grid; gap:6px; }
+.app-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.toggles { grid-template-columns:1fr 1fr; }
+.app-grid button,.toggles button { display:flex; align-items:center; gap:7px; min-height:40px; padding:8px; background:none; border:1px solid #ffffff13; border-radius:7px; text-align:left; font-size:12px; }
+.app-grid button:hover,.toggles button:hover { background:var(--hover); }
+.app-grid .ico { color:var(--accent); font-size:15px; }
+.toggles button[aria-pressed="true"] { border-color:color-mix(in srgb,var(--accent) 42%,transparent); background:color-mix(in srgb,var(--accent) 17%,transparent); }
+.recent { display:flex; flex-wrap:wrap; gap:5px; }
+.recent button { padding:7px 9px; border:0; border-radius:6px; background:#ffffff0b; color:var(--muted); font-size:11px; }
+.recent button:hover { background:var(--hover); color:var(--text); }
+.sliders { display:grid; gap:12px; margin-top:17px; }
+.sliders label { display:grid; grid-template-columns:18px 1fr 27px; align-items:center; gap:8px; color:var(--muted); font-size:11px; }
+.sliders input { width:100%; margin:0; }
+.sliders output { text-align:right; }
+html[data-panel="continuous"] .desktop::after {
+  content:""; position:absolute; z-index:7; inset:auto 14px 13px; height:53px;
+  border-radius:14px; border:1px solid #ffffff24; background:var(--glass);
+  box-shadow:0 9px 21px #05050561,inset 0 1px #ffffff09; backdrop-filter:blur(21px);
+}
+html[data-panel="continuous"] .dock,html[data-panel="continuous"] .tray {
+  background:none; border-color:transparent; box-shadow:none; backdrop-filter:none;
+}
+html[data-panel="continuous"] .tray:hover { background:var(--hover); }
+@media (max-width:675px) { html[data-panel="continuous"] .desktop::after { inset-inline:9px; } }
+@media (max-width:880px) {
+  .toolbar { padding-inline:14px; gap:8px 12px; flex-wrap:wrap; }
+  .explorer { left:11%; width:83%; }
+  .terminal { right:4%; width:64%; top:26%; }
+}
+@media (max-width:675px) {
+  .toolbar { min-height:90px; }
+  .choose { order:3; width:100%; }
+  .choose button { flex:1 1 auto; min-height:29px; padding:4px 5px; font-size:11px; }
+  .identity strong { font-size:14px; }
+  .identity small { font-size:10px; }
+  .desktop { min-height:545px; height:calc(100svh - 105px); }
+  .shortcuts { inset:10px auto auto 8px; display:flex; gap:2px; }
+  .shortcuts button { min-height:47px; width:59px; }
+  .shortcuts .ico { font-size:19px; margin-bottom:4px; }
+  .shortcuts span:last-child { font-size:9px; }
+  .explorer { top:14%; left:4%; width:92%; }
+  .explorer-main { grid-template-columns:103px minmax(0,1fr); }
+  .folders button { padding-inline:6px; gap:5px; }
+  .list { padding-inline:9px; }
+  .list h1 { font-size:16px; }
+  .file-head,.file { grid-template-columns:minmax(0,1fr) 67px; gap:4px; }
+  .file-head span:last-child,.file > span:last-child { display:none; }
+  .terminal { right:4%; width:84%; top:38%; }
+  .dock { left:9px; transform:none; gap:2px; padding-inline:4px; }
+  .dock button { width:33px; }
+  .dock .ico { font-size:16px; }
+  .dock .separator { margin:0; }
+  .tray { right:9px; gap:6px; padding-inline:7px; }
+  .tray .ico { font-size:13px; }
+  .tray .volume { display:none; }
+  .clock { padding-left:6px; }
+  .clock time { font-size:11px; }
+}
+@media (max-width:390px) {
+  .explorer-main { grid-template-columns:92px minmax(0,1fr); }
+  .folders button { padding-inline:5px; gap:4px; font-size:11px; }
+  .explorer-search { display:none; }
+  .dock button { width:29px; }
+}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="identity"><span class="mark" aria-hidden="true"></span><div><strong>Монохром</strong><small>Предпросмотр Windows 11</small></div></div>
+  <nav class="choose" aria-label="Показать">
+    <button type="button" data-scene="desktop" aria-pressed="false">Рабочий стол</button>
+    <button type="button" data-scene="explorer" aria-pressed="true">Проводник</button>
+    <button type="button" data-scene="start" aria-pressed="false">Пуск</button>
+    <button type="button" data-scene="quick" aria-pressed="false">Быстрые настройки</button>
+  </nav>
+  <div class="panel-options" role="group" aria-label="Форма панели задач">
+    <button type="button" data-panel="split" aria-pressed="true">Раздельная</button>
+    <button type="button" data-panel="continuous" aria-pressed="false">Единая</button>
+  </div>
+</header>
+<main class="desktop" aria-label="Интерактивный макет рабочего стола">
+  <div class="shortcuts" aria-label="Ярлыки">
+    <button type="button" data-open-folder="Проекты"><span class="ico folder" aria-hidden="true">&#xe8b7;</span><span>Проекты</span></button>
+    <button type="button" data-terminal><span class="ico" aria-hidden="true">&#xe756;</span><span>Терминал</span></button>
+  </div>
+  <section class="window terminal" id="terminal" hidden aria-label="Терминал">
+    <header class="titlebar"><span class="ico" aria-hidden="true">&#xe756;</span><strong>Терминал</strong><div class="window-buttons"><button class="icon-button" type="button" id="close-terminal" aria-label="Закрыть терминал"><span class="ico" aria-hidden="true">&#xe8bb;</span></button></div></header>
+    <div class="terminal-body"><p><code>PowerShell</code></p><p class="dim">C:\Рабочий стол\Монохром</p><p>&gt; Get-ChildItem</p><p>Обои &nbsp; Конфиги &nbsp; Документация</p><p aria-hidden="true">› <code>▊</code></p></div>
+  </section>
+  <section class="window explorer" id="explorer" aria-label="Проводник">
+    <header class="titlebar">
+      <span class="ico" aria-hidden="true">&#xe8b7;</span><strong>Проводник</strong>
+      <div class="window-buttons">
+        <button type="button" class="icon-button" data-scene="desktop" aria-label="Свернуть окно"><span class="ico" aria-hidden="true">&#xe921;</span></button>
+        <button type="button" class="icon-button" id="maximize" aria-label="Развернуть окно" aria-pressed="false"><span class="ico" aria-hidden="true">&#xe922;</span></button>
+        <button type="button" class="icon-button" data-scene="desktop" aria-label="Закрыть окно"><span class="ico" aria-hidden="true">&#xe8bb;</span></button>
+      </div>
+    </header>
+    <div class="explorer-tools">
+      <button class="icon-button" type="button" id="back" aria-label="Открыть «Главная»"><span class="ico" aria-hidden="true">&#xe72b;</span></button>
+      <div class="location"><span class="ico" aria-hidden="true">&#xe8b7;</span><span aria-hidden="true">›</span><strong id="crumb">Главная</strong></div>
+      <label class="filter explorer-search"><span class="ico" aria-hidden="true">&#xe721;</span><input type="search" id="file-search" placeholder="Поиск в папке" aria-label="Поиск в папке"></label>
+    </div>
+    <div class="explorer-main">
+      <nav class="folders" aria-label="Папки Проводника">
+        <button type="button" data-folder="Главная" aria-current="page"><span class="ico" aria-hidden="true">&#xe80f;</span>Главная</button>
+        <button type="button" data-folder="Проекты"><span class="ico" aria-hidden="true">&#xe8b7;</span>Проекты</button>
+        <button type="button" data-folder="Изображения"><span class="ico" aria-hidden="true">&#xeb9f;</span>Изображения</button>
+        <button type="button" data-folder="Загрузки"><span class="ico" aria-hidden="true">&#xe896;</span>Загрузки</button>
+      </nav>
+      <div class="list">
+        <h1 id="folder-title">Главная</h1>
+        <div class="file-head" aria-hidden="true"><span>Имя</span><span>Тип</span><span>Изменён</span></div>
+        <div id="file-list" aria-label="Содержимое папки"></div>
+      </div>
+    </div>
+    <div class="status" id="file-status" aria-live="polite"></div>
+  </section>
+  <section class="popup start" id="start" hidden aria-label="Меню «Пуск»">
+    <label class="filter"><span class="ico" aria-hidden="true">&#xe721;</span><input type="search" id="app-search" aria-label="Поиск приложений" placeholder="Поиск приложений"></label>
+    <h2>Закреплено</h2>
+    <div class="app-grid" id="app-grid">
+      <button type="button" data-scene="explorer"><span class="ico" aria-hidden="true">&#xe8b7;</span>Проводник</button>
+      <button type="button" data-terminal><span class="ico" aria-hidden="true">&#xe756;</span>Терминал</button>
+      <button type="button" data-scene="quick"><span class="ico" aria-hidden="true">&#xe713;</span>Система</button>
+    </div>
+    <p class="empty" id="apps-empty" hidden>Ничего не найдено</p>
+    <h2>Папки</h2>
+    <div class="recent">
+      <button type="button" data-open-folder="Проекты">Проекты</button>
+      <button type="button" data-open-folder="Изображения">Изображения</button>
+      <button type="button" data-open-folder="Загрузки">Загрузки</button>
+    </div>
+  </section>
+  <section class="popup quick" id="quick" hidden aria-label="Быстрые настройки">
+    <h2>Быстрые настройки</h2>
+    <div class="toggles">
+      <button type="button" aria-pressed="true" id="wifi-switch"><span class="ico" aria-hidden="true">&#xe701;</span>Wi-Fi</button>
+      <button type="button" aria-pressed="false"><span class="ico" aria-hidden="true">&#xe702;</span>Bluetooth</button>
+      <button type="button" aria-pressed="false"><span class="ico" aria-hidden="true">&#xe709;</span>В самолёте</button>
+      <button type="button" aria-pressed="false"><span class="ico" aria-hidden="true">&#xe83f;</span>Экономия</button>
+    </div>
+    <div class="sliders">
+      <label><span class="ico" aria-hidden="true">&#xe706;</span><input type="range" value="72" min="0" max="100" aria-label="Яркость"><output>72</output></label>
+      <label><span class="ico" aria-hidden="true">&#xe767;</span><input type="range" value="44" min="0" max="100" aria-label="Громкость"><output>44</output></label>
+    </div>
+  </section>
+  <nav class="dock" aria-label="Панель задач">
+    <button type="button" class="icon-button" id="dock-start" aria-label="Пуск" aria-controls="start" aria-expanded="false"><span class="win" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    <button type="button" class="icon-button" id="dock-search" aria-label="Поиск приложений"><span class="ico" aria-hidden="true">&#xe721;</span></button>
+    <span class="separator" aria-hidden="true"></span>
+    <button type="button" class="icon-button" id="dock-explorer" aria-label="Проводник" aria-pressed="true"><span class="ico folder" aria-hidden="true">&#xe8b7;</span></button>
+    <button type="button" class="icon-button" data-terminal id="dock-terminal" aria-label="Терминал" aria-pressed="false"><span class="ico" aria-hidden="true">&#xe756;</span></button>
+    <button type="button" class="icon-button" data-scene="quick" aria-label="Параметры"><span class="ico" aria-hidden="true">&#xe713;</span></button>
+  </nav>
+  <button type="button" class="tray" id="tray" aria-label="Открыть быстрые настройки" aria-controls="quick" aria-expanded="false">
+    <span class="ico wifi" aria-hidden="true">&#xe701;</span><span class="ico volume" aria-hidden="true">&#xe767;</span><span class="ico" aria-hidden="true">&#xe83f;</span>
+    <span class="clock"><time datetime="21:48">21:48</time><small>29.11.2026</small></span>
+  </button>
+</main>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  const scenes = ['desktop', 'explorer', 'start', 'quick'];
+  const popups = ['start', 'quick'];
+  const files = {
+    'Главная': [['Проекты','Папка','Сегодня'],['Изображения','Папка','Сегодня'],['Загрузки','Папка','Вчера'],['Настройки темы.txt','Документ','Вчера']],
+    'Проекты': [['Обои','Папка','Сегодня'],['Конфиги','Папка','Сегодня'],['Документация','Папка','Вчера']],
+    'Изображения': [['Монохром.png','Изображение','Сегодня'],['Превью.png','Изображение','Вчера']],
+    'Загрузки': [['Превью.zip','Архив','Вчера']]
+  };
+  const controls = [...document.querySelectorAll('.choose button')];
+  const panelOptions = [...document.querySelectorAll('.panel-options button')];
+  let base = 'explorer';
+  let scene = 'explorer';
+  let folder = 'Главная';
+  let terminalOpen = false;
+  let terminalSelected = false;
+  let popupTrigger;
+
+  function drawScene() {
+    root.dataset.scene = scene;
+    $('explorer').hidden = base !== 'explorer';
+    $('terminal').hidden = !terminalOpen;
+    $('terminal').classList.toggle('selected', terminalSelected);
+    for (const name of popups) $(name).hidden = scene !== name;
+    $('dock-start').setAttribute('aria-expanded', String(scene === 'start'));
+    $('tray').setAttribute('aria-expanded', String(scene === 'quick'));
+    $('dock-explorer').setAttribute('aria-pressed', String(base === 'explorer' && !terminalSelected));
+    $('dock-terminal').setAttribute('aria-pressed', String(terminalOpen && terminalSelected));
+    for (const button of controls) button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
+  }
+  function show(next, trigger, toggle = false) {
+    if (!scenes.includes(next)) return;
+    if (popups.includes(next)) {
+      if (toggle && scene === next) scene = base;
+      else {
+        scene = next;
+        popupTrigger = trigger;
+        if (next === 'start') {
+          $('app-search').value = '';
+          filterApps();
+        }
+      }
+    } else {
+      scene = base = next;
+      terminalSelected = false;
+      if (next === 'desktop') terminalOpen = false;
+    }
+    drawScene();
+    if (trigger && popups.includes(next) && scene === next) {
+      if (next === 'start') $('app-search').focus({ preventScroll:true });
+      else $('wifi-switch').focus({ preventScroll:true });
+    } else if (trigger?.closest('[hidden]') && next === 'explorer') {
+      $('dock-explorer').focus({ preventScroll:true });
+    }
+  }
+  function openTerminal() {
+    terminalOpen = !(terminalOpen && terminalSelected && !popups.includes(scene));
+    terminalSelected = terminalOpen;
+    scene = base;
+    drawScene();
+  }
+  function setPanel(value) {
+    root.dataset.panel = value === 'continuous' ? 'continuous' : 'split';
+    for (const button of panelOptions) button.setAttribute('aria-pressed', String(button.dataset.panel === root.dataset.panel));
+  }
+  function setFolder(name) {
+    folder = Object.hasOwn(files, name) ? name : 'Главная';
+    $('file-search').value = '';
+    $('folder-title').textContent = folder;
+    $('crumb').textContent = folder;
+    for (const button of document.querySelectorAll('[data-folder]')) {
+      if (button.dataset.folder === folder) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    drawFiles();
+  }
+  function drawFiles() {
+    const filter = $('file-search').value.trim().toLocaleLowerCase('ru');
+    const matches = files[folder].filter(([name]) => name.toLocaleLowerCase('ru').includes(filter));
+    const list = $('file-list');
+    list.replaceChildren();
+    for (const [name,type,date] of matches) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'file';
+      row.setAttribute('aria-pressed', 'false');
+      const primary = document.createElement('span');
+      const icon = document.createElement('i');
+      icon.className = type === 'Папка' ? 'ico folder' : 'ico';
+      icon.textContent = type === 'Папка' ? '\ue8b7' : '\ue8a5';
+      icon.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('b');
+      label.textContent = name;
+      primary.append(icon,label);
+      row.append(primary);
+      for (const text of [type,date]) {
+        const detail = document.createElement('span');
+        detail.textContent = text;
+        row.append(detail);
+      }
+      row.addEventListener('click', () => {
+        for (const sibling of list.children) sibling.setAttribute('aria-pressed', String(row === sibling));
+        $('file-status').textContent = 'Выбрано — ' + name;
+      });
+      const openFolder = () => { if (Object.hasOwn(files,name)) setFolder(name); };
+      row.addEventListener('dblclick', openFolder);
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && Object.hasOwn(files,name)) {
+          event.preventDefault();
+          openFolder();
+          $('back').focus();
+        }
+      });
+      list.append(row);
+    }
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = 'Ничего не найдено';
+      list.append(empty);
+    }
+    const endings = ['элементов','элемент','элемента','элемента','элемента'];
+    $('file-status').textContent = matches.length + ' ' + endings[matches.length];
+  }
+  function filterApps() {
+    const query = $('app-search').value.trim().toLocaleLowerCase('ru');
+    for (const button of $('app-grid').children) button.hidden = !button.textContent.toLocaleLowerCase('ru').includes(query);
+    $('apps-empty').hidden = [...$('app-grid').children].some(button => !button.hidden);
+  }
+
+  for (const button of document.querySelectorAll('button[data-scene]')) button.addEventListener('click', () => show(button.dataset.scene, button));
+  for (const button of panelOptions) button.addEventListener('click', () => setPanel(button.dataset.panel));
+  for (const button of document.querySelectorAll('[data-folder]')) button.addEventListener('click', () => setFolder(button.dataset.folder));
+  for (const button of document.querySelectorAll('[data-open-folder]')) button.addEventListener('click', () => {
+    setFolder(button.dataset.openFolder);
+    show('explorer', button);
+    $('dock-explorer').focus();
+  });
+  for (const button of document.querySelectorAll('[data-terminal]')) button.addEventListener('click', openTerminal);
+  $('close-terminal').addEventListener('click', () => {
+    terminalOpen = terminalSelected = false;
+    drawScene();
+    $('dock-terminal').focus();
+  });
+  $('explorer').addEventListener('pointerdown', () => { if (terminalSelected) { terminalSelected = false; drawScene(); } });
+  $('terminal').addEventListener('pointerdown', () => { terminalSelected = true; drawScene(); });
+  $('dock-start').addEventListener('click', event => show('start', event.currentTarget, true));
+  $('dock-search').addEventListener('click', event => {
+    show('start', event.currentTarget);
+    $('app-search').focus();
+  });
+  $('dock-explorer').addEventListener('click', event => show('explorer', event.currentTarget));
+  $('tray').addEventListener('click', event => show('quick', event.currentTarget, true));
+  $('back').addEventListener('click', () => setFolder('Главная'));
+  $('file-search').addEventListener('input', drawFiles);
+  $('app-search').addEventListener('input', filterApps);
+  $('maximize').addEventListener('click', () => {
+    const expanded = $('explorer').classList.toggle('maximized');
+    $('maximize').setAttribute('aria-pressed', String(expanded));
+    $('maximize').setAttribute('aria-label', expanded ? 'Восстановить размер окна' : 'Развернуть окно');
+  });
+  for (const button of document.querySelectorAll('.toggles button')) button.addEventListener('click', () => {
+    const enabled = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(enabled));
+    if (button.id === 'wifi-switch') $('tray').querySelector('.wifi').classList.toggle('off', !enabled);
+  });
+  for (const input of $('quick').querySelectorAll('input[type="range"]')) input.addEventListener('input', () => {
+    input.nextElementSibling.value = input.value;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !popups.includes(scene)) return;
+    event.preventDefault();
+    scene = base;
+    drawScene();
+    if (popupTrigger && !popupTrigger.closest('[hidden]')) popupTrigger.focus();
+    else if (popupTrigger) $('dock-start').focus();
+  });
+  document.querySelector('.desktop').addEventListener('pointerdown', event => {
+    if (event.target !== event.currentTarget || !popups.includes(scene)) return;
+    scene = base;
+    drawScene();
+  });
+  if (params.get('clean') === '1') root.dataset.clean = 'true';
+  setPanel(params.get('panel'));
+  setFolder('Главная');
+  if (scenes.includes(params.get('scene'))) show(params.get('scene'));
+  else drawScene();
+})();
+</script>
+</body>
+</html>
