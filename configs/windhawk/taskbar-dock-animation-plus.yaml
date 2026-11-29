@@ -1,0 +1,9 @@
+# Live Monochrome profile. Import through Windhawk Settings → Textual mode.
+AnimationType: 0
+MaxScale: 118
+EffectRadius: 78
+SpacingFactor: 45
+FocusDuration: 125
+LerpSpeed: 45
+ExcludeSystemButtonsMode: 2
+DisableBounce: 1

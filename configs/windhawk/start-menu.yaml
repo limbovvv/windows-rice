@@ -1,20 +1,86 @@
-# Монохром — Windows 11 Start Menu Styler.
+# Live Monochrome profile. Import through Windhawk Settings → Textual mode.
+# Resolve the icon paths with Get-Profile.ps1 before importing.
 theme: ''
 controlStyles:
-  - target: 'Border#AcrylicBorder'
+  - target: 'Grid#MainMenu > Border#AcrylicBorder, StartDocked.LauncherFrame > * > Grid#RootContent > Border#AcrylicBorder'
     styles:
-      - 'Background=#FF222222'
-      - 'BorderBrush=#FF444444'
+      - 'Background:=<LinearGradientBrush StartPoint="0,0" EndPoint="0.35,1"><GradientStop Color="#FF2C2C2C" Offset="0"/><GradientStop Color="#FF222222" Offset="0.44"/><GradientStop Color="#FF171717" Offset="1"/></LinearGradientBrush>'
+      - 'BorderBrush:=<LinearGradientBrush StartPoint="0,0" EndPoint="0.75,1"><GradientStop Color="#FFCDCDCD" Offset="0"/><GradientStop Color="#FF666666" Offset="0.42"/><GradientStop Color="#FF414141" Offset="1"/></LinearGradientBrush>'
       - 'BorderThickness=1'
-      - 'CornerRadius=14'
+      - 'CornerRadius=18'
   - target: 'Border#AcrylicOverlay'
     styles:
       - 'Background=Transparent'
-      - 'CornerRadius=14'
+      - 'CornerRadius=18'
   - target: 'Border#StartDropShadow, Border#RootGridDropShadow, Border#DropShadow'
     styles:
-      - 'CornerRadius=14'
-  - target: 'StartMenu.SearchBoxToggleButton > Grid > Border#BorderElement, StartDocked.SearchBoxToggleButton > Grid > Border#BorderElement'
+      - 'CornerRadius=18'
+  - target: 'StartMenu.SearchBoxToggleButton > Grid@CommonStates > Border#BorderElement, StartDocked.SearchBoxToggleButton > Grid@CommonStates > Border#BorderElement'
     styles:
-      - 'Background=#FF2C2C2C'
-      - 'CornerRadius=9'
+      - 'Background=#FF1C1C1C'
+      - 'Background@Checked=#FF1C1C1C'
+      - 'Background@PointerOver=#FF292929'
+      - 'Background@CheckedPointerOver=#FF292929'
+      - 'Background@Pressed=#FF2A2A2A'
+      - 'Background@CheckedPressed=#FF2A2A2A'
+      - 'BorderBrush=#FF6B6B6B'
+      - 'BorderThickness=1'
+      - 'CornerRadius=15'
+      - 'BorderBrush@PointerOver=#FFA7A7A7'
+  - target: 'GridView#PinnedList > * > Border#ContentBorder@CommonStates > Grid#DroppedFlickerWorkaroundWrapper > Border#BackgroundBorder, GridView#PinnedList > * > Border#ContentBorder@CommonStates > Grid > Border#BackgroundBorder'
+    styles:
+      - 'Background:=<LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF383838" Offset="0"/><GradientStop Color="#FF2C2C2C" Offset="0.43"/><GradientStop Color="#FF252525" Offset="1"/></LinearGradientBrush>'
+      - 'Background@Normal:=<LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF383838" Offset="0"/><GradientStop Color="#FF2C2C2C" Offset="0.43"/><GradientStop Color="#FF252525" Offset="1"/></LinearGradientBrush>'
+      - 'Background@PointerOver:=<LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF505050" Offset="0"/><GradientStop Color="#FF323232" Offset="1"/></LinearGradientBrush>'
+      - 'Background@Pressed=#FF303030'
+      - 'BorderBrush=#FF555555'
+      - 'BorderThickness=1'
+      - 'CornerRadius=11'
+      - 'BorderBrush@PointerOver=#FFACACAC'
+      - 'BorderBrush@Pressed=#FFD1D1D1'
+      - 'Margin=4,3,4,3'
+  - target: 'GridView#PinnedList > * > StartMenu.PinnedListTile > Grid#Root > Grid#DisplayNameAndDownloadIconContainer > TextBlock#DisplayName'
+    styles:
+      - 'Text=>StartSilverPinText'
+      - 'Foreground=#FFF0F0F0'
+  - target: 'GridView#PinnedList > * > StartMenu.PinnedListTile > Grid#Root > Grid#LogoContainer > Image#Logo'
+    styles:
+      - 'Source:=<BitmapImage UriSource="{{StartSilverPinText==`Microsoft Edge` ? `__ICONS_URI__/StartSilver/edge.png` : StartSilverPinText==`Copilot` ? `__ICONS_URI__/StartSilver/microsoft-365.png` : StartSilverPinText==`Microsoft 365` ? `__ICONS_URI__/StartSilver/microsoft-365.png` : StartSilverPinText==`Настройки` ? `__ICONS_URI__/StartSilver/settings.png` : StartSilverPinText==`Параметры` ? `__ICONS_URI__/StartSilver/settings.png` : StartSilverPinText==`Outlook` ? `__ICONS_URI__/StartSilver/outlook.png` : StartSilverPinText==`Microsoft Store` ? `__ICONS_URI__/StartSilver/microsoft-store.png` : StartSilverPinText==`Фотографии` ? `__ICONS_URI__/StartSilver/photos.png` : StartSilverPinText==`Paint` ? `__ICONS_URI__/StartSilver/paint.png` : StartSilverPinText==`Калькулятор` ? `__ICONS_URI__/StartSilver/calculator.png` : StartSilverPinText==`Часы` ? `__ICONS_URI__/StartSilver/clock.png` : StartSilverPinText==`Блокнот` ? `__ICONS_URI__/StartSilver/notepad.png` : StartSilverPinText==`Ножницы` ? `__ICONS_URI__/StartSilver/snipping-tool.png` : StartSilverPinText==`Проводник` ? `__ICONS_URI__/StartSilver/explorer.png` : StartSilverPinText==`Visual Studio Code` ? `__ICONS_URI__/StartSilver/vscode.png` : StartSilverPinText==`VS Code` ? `__ICONS_URI__/StartSilver/vscode.png` : StartSilverPinText==`Telegram` ? `__ICONS_URI__/StartSilver/telegram.png` : StartSilverPinText==`Telegram Desktop` ? `__ICONS_URI__/StartSilver/telegram.png` : StartSilverPinText==`MAX` ? `__ICONS_URI__/StartSilver/max.png` : StartSilverPinText==`Yandex` ? `__ICONS_URI__/StartSilver/yandex.png` : StartSilverPinText==`Яндекс` ? `__ICONS_URI__/StartSilver/yandex.png` : StartSilverPinText==`Яндекс Браузер` ? `__ICONS_URI__/StartSilver/yandex.png` : StartSilverPinText==`ChatGPT` ? `__ICONS_URI__/StartSilver/chatgpt-blossom.png` : StartSilverPinText==`Happ` ? `__ICONS_URI__/StartSilver/happ.png` : StartSilverPinText==`Debian` ? `__ICONS_URI__/StartSilver/debian.png` : StartSilverPinText==`Windows PowerShell` ? `__ICONS_URI__/StartSilver/powershell.png` : skip()}}" />'
+      - 'Stretch=Uniform'
+  - target: 'TextBlock#PinnedListHeaderText, TextBlock#AllListHeadingText, TextBlock#AllAppsHeading'
+    styles:
+      - 'Foreground=#FFE9E9E9'
+      - 'FontWeight=SemiBold'
+  - target: 'Grid#TopLevelSuggestionsRoot'
+    styles:
+      - 'Visibility=Collapsed'
+  - target: 'Grid#NavPanePlaceholder, StartDocked.NavigationPaneView#NavigationPane'
+    styles:
+      - 'Background=#FF191919'
+  - target: 'StartMenu.SearchBoxToggleButton > Grid > ContentPresenter > TextBlock#PlaceholderText'
+    styles:
+      - 'Foreground=#FFD3D3D3'
+  - target: 'StartDocked.PowerOptionsView > StartDocked.NavigationPaneButton > Grid@CommonStates > Border, StartDocked.UserTileView > StartDocked.NavigationPaneButton > Grid@CommonStates > Border'
+    styles:
+      - 'CornerRadius=10'
+      - 'Background@Normal=#FF242424'
+      - 'Background@PointerOver=#FF383838'
+      - 'Background@Pressed=#FF2A2A2A'
+      - 'BorderBrush=#FF4B4B4B'
+      - 'BorderThickness=1'
+  - target: 'MenuFlyoutPresenter'
+    styles:
+      - 'CornerRadius=11'
+  - target: 'MenuFlyoutPresenter > Border'
+    styles:
+      - 'Background=#FF222222'
+      - 'BorderBrush=#FF676767'
+      - 'BorderThickness=1'
+      - 'CornerRadius=11'
+  - target: 'StartMenu.SearchBoxToggleButton > Grid > Image#SearchIconOn, StartMenu.SearchBoxToggleButton > Grid > Image#SearchIconOff, Image#SearchIconOn, Image#SearchIconOff'
+    styles:
+      - 'Visibility=Collapsed'
+  - target: 'FontIcon#SearchGlyph'
+    styles:
+      - 'Visibility=Visible'
+      - 'Foreground=#FFE1E1E1'

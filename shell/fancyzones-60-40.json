@@ -1,0 +1,19 @@
+{
+  "custom-layouts": [
+    {
+      "uuid": "{35644CF6-A500-4CAF-AC99-2A291690A10E}",
+      "name": "Монохром 60/40",
+      "type": "grid",
+      "info": {
+        "rows": 1,
+        "columns": 2,
+        "rows-percentage": [10000],
+        "columns-percentage": [6000, 4000],
+        "cell-child-map": [[0, 1]],
+        "show-spacing": true,
+        "spacing": 10,
+        "sensitivity-radius": 20
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Live Monochrome profile. Import through Windhawk Settings → Textual mode.
+# Set the restricted process list in Advanced before enabling this mod.
+minimize_restore:
+  duration_ms: 200
+  launch_animation: 1
+  restore_animation: 0
+  minimize_animation: 0
+  effect_style: 'swell'
+close:
+  close_animation: 0
+window_switch:
+  switch_animation: 0

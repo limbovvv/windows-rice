@@ -1,4 +1,4 @@
-# Монохром — Windows 11 File Explorer Styler. Фон XAML-элементов.
+# Live Monochrome profile. Import through Windhawk Settings → Textual mode.
 theme: ''
 controlStyles:
   - target: 'Grid#NavigationBarControlGrid'
@@ -23,3 +23,18 @@ controlStyles:
   - target: 'Grid#DetailsViewControlRootGrid, Grid#HomeViewRootGrid'
     styles:
       - 'Background=#FF222222'
+  - target: 'CommandBarOverflowPresenter#SecondaryItemsControl > Grid#LayoutRoot'
+    styles:
+      - 'Background=#FF242424'
+      - 'BorderBrush=#FF646464'
+      - 'BorderThickness=1'
+      - 'CornerRadius=14'
+  - target: 'Grid#OuterOverflowContentRootV2'
+    styles:
+      - 'CornerRadius=14'
+  - target: 'AppBarButton#EditStickers, AppBarButton#SpotlightLearnMore, AppBarButton#SpotlightNextImage, AppBarButton#NextDesktopBackground'
+    styles:
+      - 'Visibility=Collapsed'
+  - target: 'AppBarButton[Label=AMD Software: Adrenalin Edition], AppBarButton[AutomationProperties.Name=AMD Software: Adrenalin Edition], MenuFlyoutItem[Text=AMD Software: Adrenalin Edition]'
+    styles:
+      - 'Visibility=Collapsed'

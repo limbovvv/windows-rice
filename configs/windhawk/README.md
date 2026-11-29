@@ -1,21 +1,46 @@
-# Монохром в Windhawk
+# Профили Windhawk
 
-Профили рассчитаны на тёмный режим Windows 11 25H2 и штатную нижнюю панель. Тёмный слой `#191919`, фон окон `#222222`, выделенные поверхности `#2C2C2C`, светлый индикатор активного приложения `#E6E6E6`.
+Основные профили сняты с работающего оформления на Windows 11 25H2 x64 `26200.9974` и Windhawk 1.7.3. Версии модов в таблице соответствуют проверенной сборке. После обновления Windows или мода проверьте отображение элементов и работу панели.
 
-| Мод | Импорт | Результат |
+| Мод | Версия | Профиль |
 | --- | --- | --- |
-| [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler) | [taskbar.yaml](taskbar.yaml) | Раздельные блоки приложений и системного трея. Геометрию рассчитывает встроенный DockLike. Цвета, рамка, скругления и индикаторы заданы в конфиге «Монохром». |
-| Windows 11 Taskbar Styler | [taskbar-native.yaml](taskbar-native.yaml) | Та же палитра со штатной шириной панели. Альтернатива, когда на конкретной сборке разделение блоков мешает работе панели. |
-| [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler) | [start-menu.yaml](start-menu.yaml) | Тёмная поверхность и поле поиска. Штатная раскладка работает по настройкам Windows. |
-| [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler) | [file-explorer.yaml](file-explorer.yaml) | Палитра вкладок, адресной строки, команд и отдельных панелей Проводника. Область списка файлов использует системное оформление. |
+| [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler) | 1.11.2 | [taskbar.yaml](taskbar.yaml) · DockLike, значки, разделитель, часы и трей |
+| [Windows 11 Start Menu Styler](https://windhawk.net/mods/windows-11-start-menu-styler) | 1.8 | [start-menu.yaml](start-menu.yaml) · графитовый «Пуск», поиск и серебристые значки |
+| [Windows 11 File Explorer Styler](https://windhawk.net/mods/windows-11-file-explorer-styler) | 1.7.2 | [file-explorer.yaml](file-explorer.yaml) · вкладки, адресная строка и контекстное меню |
+| [Taskbar Dock Animation Plus](https://windhawk.net/mods/taskbar-dock-animation-plus) | 2.0.1 | [taskbar-dock-animation-plus.yaml](taskbar-dock-animation-plus.yaml) · плавное увеличение значков |
+| [Windows Animations](https://windhawk.net/mods/windows-animations) | 1.3.7 | [windows-animations.yaml](windows-animations.yaml) · открытие окна с эффектом Swell |
 
-1. Включите тёмный режим в «Параметры» → «Персонализация» → «Цвета». Для раздельной панели используйте нижнее положение, выравнивание значков по центру и стандартный размер панели.
-2. В [Windhawk](https://windhawk.net/) откройте нужный мод и его вкладку **Settings → Textual mode**. Если в моде уже есть свои настройки, сохраните их текст отдельно.
-3. Вставьте соответствующий YAML целиком и выберите **Save settings**. Для панели загружайте один профиль за раз. Оставьте настройку Click-through taskbar выключенной.
-4. На своей сборке проверьте «Пуск», поиск, часы, быстрые настройки, меню скрытых значков, вид панели при максимизированном окне и при большом числе открытых приложений. Для Проводника проверьте вкладки, адресную строку, список файлов, выпадающее меню и контекстное меню.
+## Установка стилей
 
-Для отката отключите соответствующий мод в Windhawk или верните сохранённые параметры. Если предыдущие стили ещё видны, завершите сеанс Windows и войдите снова.
+1. Включите тёмный режим Windows. Для DockLike оставьте панель внизу, выравнивание по центру и штатный размер. В настройках панели выберите вариант поиска «Только значок поиска».
+2. Установите [набор значков](../../scripts/Install-Icons.ps1). Профили панели и «Пуска» читают PNG из `%LOCALAPPDATA%\MonochromeWin11\Icons`.
+3. Установите нужный мод в [Windhawk](https://windhawk.net/). На вкладке **Settings → Textual mode** сохраните текущий текст в отдельный файл для отката.
+4. Скопируйте YAML для нужного мода в это поле и нажмите **Save settings**. Из корня репозитория в PowerShell 7 можно подготовить профиль панели:
 
-Целевая сборка — Windows 11 25H2 x64 `26200.9974`. Синтаксис профилей и цели XAML сверены по исходным руководствам. Внешний вид и поведение на указанной сборке требуют проверки в рабочем сеансе. Для предыдущих сборок 25H2 сообщали о регрессиях [«Пуска»](https://github.com/ramensoftware/windhawk-mods/issues/4212) и [Проводника](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide/issues/79). В случае сбоя переключите соответствующий мод в Windhawk в выключенное состояние.
+   ```powershell
+   .\configs\windhawk\Get-Profile.ps1 -Name taskbar | Set-Clipboard
+   ```
 
-[Цели панели и замена style constants](https://github.com/ramensoftware/windows-11-taskbar-styling-guide#customizing-a-theme) · [DockLike](https://github.com/ramensoftware/windows-11-taskbar-styling-guide/tree/main/Themes/DockLike) · [Руководство по «Пуску»](https://github.com/ramensoftware/windows-11-start-menu-styling-guide) · [Руководство по Проводнику](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide)
+   Для «Пуска» используйте `-Name start-menu`. Скрипт подставляет URI каталога значков и сообщает о недостающих файлах. Остальные профили можно вставлять из YAML напрямую.
+5. Для штатной ширины панели вместо DockLike импортируйте запасной [taskbar-native.yaml](taskbar-native.yaml). В любом варианте оставьте **Click-through taskbar** выключенным.
+
+Закрепления приложений настраиваются в Windows. Разделитель оформлен на правой границе кнопки ChatGPT, поэтому в исходной раскладке она стоит последней среди закреплённых. Значки панели привязаны к AppUserModelID установленного приложения или ярлыка. Например, профиль знает Windows Terminal для Debian и запасной идентификатор `Microsoft.AutoGenerated` со сборочной машины. Если выбранный способ установки выдаёт другой ID, обновите условие `AutomationProperties.AutomationId` у соответствующей иконки. В «Пуске» сопоставление идёт по видимому названию плитки. Если интерфейс Windows на другом языке, обновите названия в выражении `StartSilverPinText`.
+
+## Анимация окон
+
+Настройте **Windows Animations** отдельно и держите мод выключенным во время настройки. В **Advanced → Custom process inclusion list** добавьте две строки.
+
+```text
+notepad.exe
+CalculatorApp.exe
+```
+
+Включите **Ignore mod inclusion/exclusion lists** и сохраните настройки. Сохраните профиль [windows-animations.yaml](windows-animations.yaml) во вкладке **Settings → Textual mode**, затем включите мод в этом ограниченном режиме. Эффект Swell действует при открытии окон. Сворачивание, разворачивание, закрытие и переключение окон используют штатное поведение.
+
+## Проверка и откат
+
+- Откройте приложение одним нажатием по значку панели и сверните тем же значком. Проверьте «Пуск», поиск, часы, быстрые настройки и скрытые значки трея.
+- В Проводнике проверьте вкладки, адресную строку, список файлов и контекстное меню. Если оболочка стала нестабильной, начните с отключения последнего изменённого мода.
+- В Windhawk отключите выбранный мод или импортируйте сохранённые настройки. Если оболочка продолжает отображать старый стиль, завершите сеанс Windows и войдите снова.
+
+[Руководство по Taskbar Styler и исходный DockLike](https://github.com/ramensoftware/windows-11-taskbar-styling-guide/tree/main/Themes/DockLike) · [Руководство по оформлению «Пуска»](https://github.com/ramensoftware/windows-11-start-menu-styling-guide) · [Руководство по оформлению Проводника](https://github.com/ramensoftware/windows-11-file-explorer-styling-guide)
